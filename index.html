@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Malla Interactiva Medicina</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f7fbff; padding:20px; }
+    h1 { text-align:center; }
+    .progress-container { max-width:800px; margin:20px auto; }
+    .progress-bar-bg { background:#eee; border-radius:20px; overflow:hidden; }
+    .progress-bar { height:20px; width:0%; background:#9ad0ec; text-align:center; color:#333; font-size:12px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px; }
+    .semester { background:#e6f4f9; border-radius:12px; padding:12px; }
+    .semester h2 { text-align:center; background:#fff3c4; border-radius:8px; padding:6px; }
+    .course { background:#dff1f5; margin:8px 0; padding:8px; border-radius:8px; cursor:pointer; transition:0.2s; }
+    .course.locked { background:#f0f0f0; color:#aaa; cursor:not-allowed; }
+    .course.completed { text-decoration:line-through; background:#c7eecf; }
+    .prereq { display:none; font-size:0.85em; color:#555; }
+  </style>
+</head>
+<body>
+
+<h1>Malla Curricular Medicina</h1>
+<p style="text-align:center">Haz clic en un ramo disponible para marcarlo como cursado</p>
+
+<div class="progress-container">
+  <strong>Progreso de la carrera</strong>
+  <div class="progress-bar-bg">
+    <div class="progress-bar" id="progress">0%</div>
+  </div>
+</div>
+
+<div class="grid">
+
+  <div class="semester">
+    <h2>Semestre 1</h2>
+    <div class="course" data-id="intro">Introducción a la Profesión Médica<div class="prereq">Sin requisito</div></div>
+    <div class="course" data-id="anato1">Anatomía I<div class="prereq">Sin requisito</div></div>
+    <div class="course" data-id="bio">Biología Celular y Genética<div class="prereq">Sin requisito</div></div>
+    <div class="course" data-id="quimica">Química<div class="prereq">Sin requisito</div></div>
+    <div class="course" data-id="mate">Matemáticas y Física<div class="prereq">Sin requisito</div></div>
+    <div class="course" data-id="ingles1">Inglés I<div class="prereq">Sin requisito</div></div>
+  </div>
+
+  <div class="semester">
+    <h2>Semestre 2</h2>
+    <div class="course locked" data-id="anato2" data-prereq="anato1">Anatomía II<div class="prereq">Requiere Anatomía I</div></div>
+    <div class="course locked" data-id="histo" data-prereq="bio">Histología y Embriología<div class="prereq">Requiere Biología Celular</div></div>
+    <div class="course locked" data-id="bioq" data-prereq="quimica">Bioquímica<div class="prereq">Requiere Química</div></div>
+    <div class="course locked" data-id="ingles2" data-prereq="ingles1">Inglés II<div class="prereq">Requiere Inglés I</div></div>
+  </div>
+
+</div>
+
+<script>
+  const courses = document.querySelectorAll('.course');
+
+  courses.forEach(course => {
+    course.addEventListener('click', () => {
+      if (course.classList.contains('locked')) return;
+      course.classList.toggle('completed');
+      updateUnlocks();
+      updateProgress();
+    });
+  });
+
+  function updateUnlocks() {
+    courses.forEach(course => {
+      const prereq = course.dataset.prereq;
+      if (!prereq) return;
+      const prereqCourse = document.querySelector(`[data-id="${prereq}"]`);
+      if (prereqCourse.classList.contains('completed')) {
+        course.classList.remove('locked');
+      }
+    });
+  }
+
+  function updateProgress() {
+    const total = courses.length;
+    const completed = document.querySelectorAll('.completed').length;
+    const percent = Math.round((completed / total) * 100);
+    const bar = document.getElementById('progress');
+    bar.style.width = percent + '%';
+    bar.textContent = percent + '%';
+  }
+</script>
+
+</body>
+</html>
